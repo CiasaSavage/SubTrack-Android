@@ -107,16 +107,18 @@ abstract class Screen extends AppCompatActivity {
     }
     void bindLogo(TextView view,Plan plan,int size){
         int id=BrandIcons.resolve(plan.name,plan.badge);
-        view.setForeground(null);
         view.setText(id==0?plan.symbol():"");
-        view.setBackground(box(id==0?color(Plan.colors[plan.color]):Color.WHITE,size/4));
-        view.setClipToOutline(true);
-        if(id!=0){
-            Drawable art=getDrawable(id);
+        GradientDrawable tile=box(id==0?color(Plan.colors[plan.color]):Color.WHITE,size/4);
+        if(id==0){
+            view.setBackground(tile);
+        }else{
+            Drawable art=androidx.appcompat.content.res.AppCompatResources.getDrawable(this,id);
             if(id==R.drawable.brand_midjourney)art=new InsetDrawable(art,dp(size/7));
-            view.setForeground(art);
-            view.setForegroundGravity(Gravity.FILL);
+            LayerDrawable layers=new LayerDrawable(new Drawable[]{tile,art});
+            layers.setLayerGravity(1,Gravity.FILL);
+            view.setBackground(layers);
         }
+        view.setClipToOutline(true);
         view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
     void field(LinearLayout p,String k,String value){
